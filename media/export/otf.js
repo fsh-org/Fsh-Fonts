@@ -214,10 +214,7 @@ const tableGen = {
     view.setInt16(offset+50, 1, false); // indexToLocFormat
     view.setInt16(offset+52, 0, false); // glyphDataFormat
     offset += 54;
-/*
-uint32	checksumAdjustment	To compute: set it to 0, sum the entire font as uint32, then store 0xB1B0AFBA - sum.
-uint16	unitsPerEm	Set to a value from 16 to 16384. Any value in this range is valid. In fonts that have TrueType outlines, a power of 2 is recommended as this allows performance optimization in some rasterizers.
-uint16	lowestRecPPEM	Smallest readable size in pixels.*/
+/*uint16	lowestRecPPEM	Smallest readable size in pixels.*/
     return offset;
   },
   hhea: (view, offset, settings, glyphs)=>{

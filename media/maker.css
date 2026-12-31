@@ -27,9 +27,7 @@ main {
   overflow: auto;
   box-sizing: border-box;
 }
-#edit-glyph[open] {
-  display: flex;
-}
+#edit-glyph[open] { display: flex }
 #edit-glyph div {
   display: flex;
   gap: 5px;
@@ -37,6 +35,7 @@ main {
   align-items: center;
   justify-content: center;
 }
+#edit-glyph .contain svg { overflow: visible }
 #edit-glyph label {
   display: flex;
   gap: 5px;
@@ -50,20 +49,23 @@ main {
   min-width: 0px;
   margin: 0px !important;
 }
-[data-page="glyphs"] > div:has(h2) {
-  display: flex;
+.support-badge {
+  font-family: monospace;
+  padding: 2px 4px;
+  margin-right: 5px;
+  border-radius: 1rem;
+  background-color: var(--bg-2);
 }
-[data-page="glyphs"] > div:has(h2) h2 {
-  flex: 1;
-}
+.support-min { background-color: var(--yellow-2) }
+.support-full { background-color: var(--green-2) }
+[data-page="glyphs"] > div:has(h2) { display: flex }
+[data-page="glyphs"] > div:has(h2) h2 { flex: 1 }
 [data-page="glyphs"] label {
   display: inline-flex;
   gap: 5px;
   align-items: center;
 }
-[data-page="glyphs"] input {
-  margin: 2px !important;
-}
+[data-page="glyphs"] input { margin: 2px !important }
 .list {
   display: flex;
   gap: 5px;

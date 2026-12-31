@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="./media/maker.css">
   </head>
   <body>
-    <dialog id="create-sub">
+    <dialog id="create-sub" closedby="any">
       <h2>Create substitution</h2>
       <label>Type: <select id="sub-type">
         <option value="1">Single (A->B)</option>
@@ -39,7 +39,7 @@
       <label>Out: <input></label><br>
       <button id="sub-make">Create</button>
     </dialog>
-    <dialog id="edit-glyph">
+    <dialog id="edit-glyph" closedby="any">
       <div class="contain"></div>
       <div>
         <h2></h2>
@@ -47,6 +47,9 @@
         <label>Advance: <input type="number"></label>
         <button>Change glyf</button>
       </div>
+    </dialog>
+    <dialog id="language-support" closedby="any">
+      <div></div>
     </dialog>
     <nav>
       <a href="/">
@@ -100,6 +103,10 @@
         <label>Sample text: <input id="string-sample" placeholder="The quick brown fox jumps over the lazy dog"></label><br><br>
         <h2>Other</h2>
         <label>Include glyph names: <input id="glyphNames" type="checkbox" checked></label><br>
+        <label>Level to consider language supported: <select>
+          <option>Minimal (Main characters)</option>
+          <option>Full (Aux characters and punctuation)</option>
+        </select></label>
         <label>Tag: <select id="tag">
           <option value="FSH ">FSH</option>
           <option value="    ">(none)</option>
@@ -113,6 +120,7 @@
         <div class="list" id="glyph-list"></div>
         <div>
           <h2>Substitution / Ligatures</h2>
+          <button onclick="window.showSupport()">Support</button>
           <button onclick="window.createSub()">+</button>
         </div>
         <div class="list" id="sub-list"></div>
@@ -120,6 +128,8 @@
       <div data-page="export">
         <select id="export-type">
           <option value="otf">OpenType (OTF)</option>
+          <option value="woff" disabled>Web Open Font Format (WOFF)</option>
+          <option value="woff2" disabled>Web Open Font Format 2 (WOFF2)</option>
         </select>
         <button onclick="window.exportFont()">Download</button>
       </div>

@@ -1,4 +1,5 @@
 import { generateOTF, classifyChar } from './export/otf.js';
+import Charset from '../data/charset.json' with { type: 'json' };
 import { renderTTO } from './render.js';
 
 window.showPage = (page)=>document.querySelectorAll('main > div').forEach(div=>div.style.display=(div.getAttribute('data-page')===page)?'':'none');
@@ -136,11 +137,51 @@ window.editGlyf = (idx, where)=>{
   editModal.querySelector('input[type="number"]').value = t[idx].advance;
 };
 
+let supportModal = document.getElementById('language-support');
+window.showSupport = ()=>{
+  let personalNames = new Intl.DisplayNames([navigator.language], { type: 'language' });
+  let getName = code=>{
+    try {
+      let localName = new Intl.DisplayNames([code], { type: 'language' });
+      if (localName.of(code)===personalNames.of(code)) return localName.of(code);
+      return `${localName.of(code)} / ${personalNames.of(code)}`;
+    } catch(err) {
+      return code;
+    }
+  }
+  supportModal.showModal();
+  let supported = [];
+  glyphs.forEach(gl=>gl.char!==''?supported.push(gl.char):'');
+  supportModal.querySelector('div').innerHTML = Object.entries(Charset)
+    .map(lang=>{
+      let sort = { smin: [], mmin: [], sful: [], mful: [] };
+      lang[1].minimal.forEach(ch=>supported.includes(ch)?sort.smin.push(ch):sort.mmin.push(ch));
+      lang[1].full.forEach(ch=>supported.includes(ch)?sort.sful.push(ch):sort.mful.push(ch));
+      return `<details>
+  <summary><span class="support-badge support-${sort.mmin.length?'none':(sort.mful.length?'min':'full')}">${sort.mmin.length?'None':(sort.mful.length?'Min':'Full')}</span>${getName(lang[0])}</summary>
+  ${lang[1].minimal.join('')!==lang[1].full.join('')?`<span><b>Minimal (${sort.smin.length}/${lang[1].minimal.length})</b> ${sort.mmin.join(' ')}</span><br>`:''}
+  <span><b>Full (${sort.sful.length}/${lang[1].full.length})</b> ${sort.mful.join(' ')}</span>
+</details>`;
+    })
+    .join('');
+};
+
 // Export
-window.exportFont = ()=>{
+function downloadFont(buffer, type, name) {
+  let url = URL.createObjectURL(new Blob([buffer], { type: `font/${type}` }));
+  let lnk = document.createElement('a');
+  lnk.href = url;
+  lnk.download = name;
+  lnk.style.display = 'none';
+  document.body.appendChild(lnk);
+  lnk.click();
+  lnk.remove();
+  URL.revokeObjectURL(url);
+}
+function getFontConfig(type) {
   let family = document.getElementById('string-family').value||'Font';
   let subfamily = document.getElementById('string-subfamily').value||'Regular';
-  let buffer = generateOTF({
+  return [{
     upe: 1<<document.getElementById('style-upe').value,
     weight: document.getElementById('style-weight').value,
     italic: document.getElementById('style-italic').checked,
@@ -177,15 +218,11 @@ window.exportFont = ()=>{
 
     glyphNames: document.getElementById('glyphNames').checked,
     tag: document.getElementById('tag').value
-  }, glyphs, substitutions);
-
-  let url = URL.createObjectURL(new Blob([buffer], { type: 'font/otf' }));
-  let lnk = document.createElement('a');
-  lnk.href = url;
-  lnk.download = `${family.toLowerCase()}-${subfamily.toLowerCase()}.otf`;
-  lnk.style.display = 'none';
-  document.body.appendChild(lnk);
-  lnk.click();
-  lnk.remove();
-  URL.revokeObjectURL(url);
+  }, `${family.toLowerCase()}-${subfamily.toLowerCase()}.${type}`];
+}
+window.exportFont = ()=>{
+  let type = document.getElementById('export-type').value;
+  let config = getFontConfig(type);
+  let buffer = generateOTF(config[0], glyphs, substitutions);
+  downloadFont(buffer, type, config[1]);
 };

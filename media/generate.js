@@ -453,34 +453,51 @@ int16	caretOffset	The amount by which a slanted highlight on a glyph needs to be
   }
 };
 
-export function generateOTF(settings, glyphs, substitutions) {
+export function generate(type, settings, glyphs, substitutions) {
   const buffer = new ArrayBuffer(8192);
   const view = new DataView(buffer);
   let offset = 0;
 
-  let tables = [
-    'OS/2',
-    'cmap',
-    'glyf',
-    'head',
-    'hhea',
-    'hmtx',
-    'loca',
-    'maxp',
-    'name',
-    'post'
-  ];
+  let tables = ['OS/2', 'cmap', 'glyf', 'head', 'hhea', 'hmtx', 'loca', 'maxp', 'name', 'post'];
   if (substitutions.length) tables.unshift('GSUB');
+
+  if (type==='woff'||type==='woff2') {
+    view.setUint32(offset, type==='woff'?0x774F4646:0x774F4632, false); // signature
+    view.setUint32(offset+4, 0x00010000, false); // flavor (TrueType outlines)
+    view.setUint32(offset+8, 0, false); // length (temp)
+    view.setUint16(offset+12, tables.length, false); // numTables
+    view.setUint16(offset+14, 0, false); // reserved
+    view.setUint32(offset+16, 0, false); // totalSfntSize (temp)
+    offset += 20;
+    if (type==='woff2') {
+      view.setUint32(offset, 0, false); // totalCompressedSize (temp)
+      offset += 4;
+    }
+    let version = parseFloat((settings.version||'Version 1.0').split(' ').slice(-1)[0])||1;
+    view.setUint32(offset, Math.round(version*65536), false); // version
+    view.setUint32(offset+4, 0, false); // metaOffset
+    view.setUint32(offset+8, 0, false); // metaLength
+    view.setUint32(offset+12, 0, false); // metaOrigLength
+    view.setUint32(offset+16, 0, false); // privOffset
+    view.setUint32(offset+20, 0, false); // privLength
+    offset += 24;
+/*UInt32	length	Total size of the WOFF file.
+UInt32	totalSfntSize	Total size needed for the uncompressed font data, including the sfnt header,
+directory, and font tables (including padding).
+UInt32	totalCompressedSize	Total length of the compressed data block.*/
+  } else {
+    view.setUint32(offset, 0x00010000, false); // sfntVersion (TrueType outlines)
+    view.setUint16(offset+4, tables.length, false); // numTables
+    offset += 6;
+  }
 
   let entrySelector = fl2(tables.length);
   let searchRange = (1<<entrySelector)*16;
   let rangeShift = tables.length*16-searchRange;
 
-  view.setUint32(offset, 0x00010000, false); // sfntVersion (currently set for TrueType outlines)
-  view.setUint16(offset+4, tables.length, false); // numTables
-  view.setUint16(offset+6, searchRange, false); // searchRange
-  view.setUint16(offset+8, entrySelector, false); // entrySelector
-  view.setUint16(offset+10, rangeShift, false); // rangeShift
+  view.setUint16(offset, searchRange, false); // searchRange
+  view.setUint16(offset+2, entrySelector, false); // entrySelector
+  view.setUint16(offset+4, rangeShift, false); // rangeShift
   offset += 12;
 
   // Data & Precompute

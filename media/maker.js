@@ -1,4 +1,4 @@
-import { generateOTF, classifyChar } from './export/otf.js';
+import { generate, classifyChar } from './generate.js';
 import Charset from '../data/charset.json' with { type: 'json' };
 import { renderTTO } from './render.js';
 
@@ -223,6 +223,6 @@ function getFontConfig(type) {
 window.exportFont = ()=>{
   let type = document.getElementById('export-type').value;
   let config = getFontConfig(type);
-  let buffer = generateOTF(config[0], glyphs, substitutions);
+  let buffer = generate(type, config[0], glyphs, substitutions);
   downloadFont(buffer, type, config[1]);
 };
